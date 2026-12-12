@@ -1,0 +1,28 @@
+{
+  "name": "jj-timer",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @jjt/web",
+    "dev:relay": "npm run dev -w @jjt/relay",
+    "build": "npm run build -w @jjt/web",
+    "test": "npm test -w @jjt/core",
+    "typecheck": "tsc -p packages/core && tsc -p apps/web && tsc -p apps/relay",
+    "android:sync": "npm run build:android -w @jjt/web && npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "deploy:relay": "cd apps/relay && wrangler deploy",
+    "deploy:web": "npm run build && cd apps/web && wrangler deploy"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  }
+}

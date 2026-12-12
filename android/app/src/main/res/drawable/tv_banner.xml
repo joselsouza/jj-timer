@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Banner 320x180 exibido na tela inicial do Android TV / Google TV -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#000000" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#FACC15" android:pathData="M0,0h106.7v12h-106.7z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M106.7,0h106.6v12h-106.6z" />
+    <path android:fillColor="#16A34A" android:pathData="M213.3,0h106.7v12h-106.7z" />
+    <!-- relógio -->
+    <path android:strokeColor="#FACC15" android:strokeWidth="9" android:fillColor="#00000000"
+        android:pathData="M90,100m-46,0a46,46 0,1 1,92 0a46,46 0,1 1,-92 0" />
+    <path android:fillColor="#FACC15" android:pathData="M82,38h16v12h-16z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M90,100V70" />
+    <path android:strokeColor="#16A34A" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M90,100l20,13" />
+    <!-- "05:00" estilizado em blocos -->
+    <path android:fillColor="#FFFFFF" android:pathData="M160,70h120v8h-120z M160,96h96v8h-96z M160,122h110v8h-110z" />
+</vector>

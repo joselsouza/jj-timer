@@ -1,0 +1,7 @@
+# Site estático servido pela Cloudflare (Workers Static Assets, plano gratuito).
+name = "tatame-timer"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"

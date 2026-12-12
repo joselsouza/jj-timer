@@ -1,0 +1,12 @@
+{
+  "name": "@jjt/relay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --ip 0.0.0.0 --port 8787",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": { "@jjt/core": "*" },
+  "devDependencies": { "@cloudflare/workers-types": "^4.20250101.0", "typescript": "^5.8.0" }
+}

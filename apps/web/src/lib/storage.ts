@@ -1,0 +1,64 @@
+import { DEFAULT_PRESET, ROOM_ALPHABET, sanitizeConfig, type Config } from '@jjt/core';
+
+const K_CONFIG = 'jjt:config';
+const K_ROOM = 'jjt:room';
+
+function read<T>(k: string): T | null {
+  try {
+    const v = localStorage.getItem(k);
+    return v ? (JSON.parse(v) as T) : null;
+  } catch {
+    return null;
+  }
+}
+function write(k: string, v: unknown): void {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    /* modo privado / sem espaço */
+  }
+}
+
+export interface Saved {
+  config: Config;
+  presetId: string | null;
+}
+
+/** Última configuração usada: "fica salvo para a próxima aula". */
+export function loadSaved(): Saved {
+  const s = read<Saved>(K_CONFIG);
+  return {
+    config: sanitizeConfig(s?.config, DEFAULT_PRESET.config),
+    presetId: s ? s.presetId ?? null : DEFAULT_PRESET.id,
+  };
+}
+export const saveSaved = (s: Saved): void => write(K_CONFIG, s);
+
+function random(len: number, alphabet: string): string {
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  let out = '';
+  for (let i = 0; i < len; i++) out += alphabet[bytes[i] % alphabet.length];
+  return out;
+}
+
+export interface RoomId {
+  code: string;
+  key: string; // segredo da TV: só ela pode reabrir a sala como TV
+}
+
+/** Código fixo por aparelho: o celular pode salvar o link e reusar em toda aula. */
+export function loadRoom(): RoomId {
+  const r = read<RoomId>(K_ROOM);
+  if (r && /^[A-Z2-9]{6}$/.test(r.code) && r.key?.length >= 16) return r;
+  const fresh = { code: random(6, ROOM_ALPHABET), key: random(32, 'abcdefghijklmnopqrstuvwxyz0123456789') };
+  write(K_ROOM, fresh);
+  return fresh;
+}
+
+export function newRoom(): RoomId {
+  localStorage.removeItem(K_ROOM);
+  return loadRoom();
+}
+
+export const uid = (): string => random(12, 'abcdefghijklmnopqrstuvwxyz0123456789');
