@@ -107,6 +107,35 @@ Funciona em qualquer TV com um dongle HDMI (Fire TV Stick, Chromecast com Google
 
 Identificador do app: `br.com.angrafight.timer` (não mude depois de publicar em loja).
 
+### Release assinado e distribuição pela TV
+
+O app publicado fica em **https://timer.angrafight.com.br/app.apk**. A página
+**https://timer.angrafight.com.br/#/app** traz o passo a passo com o app Downloader, para Fire TV,
+Google TV e Android TV.
+
+**Chave de assinatura.** A chave fica **fora do repositório**, em `~/.keys/angrafight/`:
+`angrafight-timer.jks` (alias `angrafight-timer`, RSA 4096, válida por 10000 dias) e
+`keystore.properties`, que guarda as senhas. O Gradle lê esse arquivo. Em CI ou em outra máquina, use
+as variáveis `ANGRAFIGHT_KEYSTORE_PROPERTIES` (caminho do arquivo) ou `ANGRAFIGHT_KEYSTORE`,
+`ANGRAFIGHT_KEYSTORE_PASSWORD`, `ANGRAFIGHT_KEY_ALIAS` e `ANGRAFIGHT_KEY_PASSWORD`. O `.gitignore` bloqueia
+`*.jks`, `*.keystore` e `keystore.properties`.
+
+> ⚠️ **Faça backup da pasta `~/.keys/angrafight/`** num lugar seguro, como um gerenciador de senhas ou
+> um pendrive guardado. Sem essa chave **não é possível publicar atualizações** do app: o Android
+> recusa uma nova versão assinada com outra chave, e cada TV teria que desinstalar e instalar de novo.
+
+```bash
+npm run android:release   # gera android/app/build/outputs/apk/release/app-release.apk (assinado)
+$ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+npm run deploy:web        # build do site + copia o APK para dist/app.apk (+ app.json) + deploy
+```
+
+Para lançar uma nova versão, aumente `versionCode` (e `versionName`) em `android/app/build.gradle`,
+rode `npm run android:release` e depois `npm run deploy:web`. O `scripts/stage-apk.mjs` copia o APK
+para o site só no deploy. Ele não fica em `public/` para não ser embutido no próprio app nem
+versionado no git. O arquivo `apps/web/public/_headers` faz o `/app.apk` sair com
+`Content-Type: application/vnd.android.package-archive`.
+
 **Testar no emulador de Android TV** (opcional):
 ```bash
 sdkmanager "emulator" "system-images;android-34;android-tv;arm64-v8a"

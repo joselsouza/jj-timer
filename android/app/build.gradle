@@ -7,6 +7,19 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Assinatura de release: lida de um arquivo FORA do repositório (padrão
+// ~/.keys/angrafight/keystore.properties) ou de variáveis de ambiente
+// (ANGRAFIGHT_KEYSTORE, ANGRAFIGHT_KEYSTORE_PASSWORD, ANGRAFIGHT_KEY_ALIAS,
+// ANGRAFIGHT_KEY_PASSWORD). Senhas e keystore nunca entram no git.
+def releaseSigning = new Properties()
+def signingPropsPath = System.getenv('ANGRAFIGHT_KEYSTORE_PROPERTIES') ?: "${System.getProperty('user.home')}/.keys/angrafight/keystore.properties"
+def signingPropsFile = file(signingPropsPath)
+if (signingPropsFile.exists()) {
+    signingPropsFile.withInputStream { releaseSigning.load(it) }
+}
+def signingValue = { String prop, String env -> System.getenv(env) ?: releaseSigning.getProperty(prop) }
+def releaseStoreFile = signingValue('storeFile', 'ANGRAFIGHT_KEYSTORE')
+
 android {
     namespace = "br.com.angrafight.timer"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,8 +35,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (releaseStoreFile) {
+                storeFile file(releaseStoreFile)
+                storePassword signingValue('storePassword', 'ANGRAFIGHT_KEYSTORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'ANGRAFIGHT_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'ANGRAFIGHT_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseStoreFile) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

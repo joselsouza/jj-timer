@@ -15,8 +15,9 @@
     "android:sync": "npm run build:android -w @jjt/web && npx cap sync android",
     "android:open": "npx cap open android",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:release": "npm run android:sync && cd android && ./gradlew assembleRelease",
     "deploy:relay": "cd apps/relay && wrangler deploy",
-    "deploy:web": "npm run build && cd apps/web && wrangler deploy"
+    "deploy:web": "npm run build && node scripts/stage-apk.mjs && cd apps/web && wrangler deploy"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0"

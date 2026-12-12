@@ -67,7 +67,13 @@ export function mountHome(root: HTMLElement): () => void {
           h('p', { class: 'home-nota' }, 'Modo solo: um aparelho só, sem celular (ex.: notebook ligado na TV).'),
         ),
       ),
-      h('footer', { class: 'home-rodape' }, h('span', {}, 'AngraFight Brazilian Jiu-Jitsu'), h('span', {}, 'Oss!')),
+      h(
+        'footer',
+        { class: 'home-rodape' },
+        h('span', {}, 'AngraFight Brazilian Jiu-Jitsu'),
+        h('a', { href: '#/app' }, 'Instalar o app na TV'),
+        h('span', {}, 'Oss!'),
+      ),
     ),
   );
   return () => {};

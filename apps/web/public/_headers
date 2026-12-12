@@ -1,0 +1,9 @@
+# Regras de cabeçalho do Cloudflare Workers Static Assets.
+/app.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="AngraFight-TV.apk"
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+
+/app.json
+  Cache-Control: no-cache

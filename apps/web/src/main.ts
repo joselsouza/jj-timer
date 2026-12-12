@@ -2,6 +2,7 @@ import { ROOM_RE } from '@jjt/core';
 import { startsAsTv } from './lib/env';
 import './main-fonts';
 import './styles.css';
+import { mountAppInstall } from './views/app-install';
 import { mountController } from './views/controller';
 import { mountHome } from './views/home';
 import { mountPlayer } from './views/player';
@@ -24,6 +25,8 @@ function route(): void {
   } else if (ctl && ROOM_RE.test(ctl[1].toUpperCase())) {
     document.body.className = 'is-controller';
     cleanup = mountController(root, ctl[1].toUpperCase());
+  } else if (hash === '/app') {
+    cleanup = mountAppInstall(root);
   } else {
     cleanup = mountHome(root);
   }

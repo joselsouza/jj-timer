@@ -12,3 +12,7 @@ android/build/
 android/.gradle/
 android/local.properties
 *.apk
+# Chaves de assinatura e senhas: nunca versionar
+*.jks
+*.keystore
+keystore.properties
