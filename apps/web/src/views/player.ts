@@ -106,9 +106,12 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
     fullscreenSupported() ? btn('⛶', 'Tela cheia (F)', toggleFullscreen) : null,
   );
 
+  const logo = h('img', { class: 'brand-logo', src: './logo-512.png', alt: 'AngraFight' });
+
   const screen = h(
     'main',
     { class: `player mode-${mode}` },
+    logo,
     h('div', { class: 'stage' }, label, clock, sub, paused),
     pairing,
     miniCode,

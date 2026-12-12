@@ -26,8 +26,12 @@ export function mountHome(root: HTMLElement): () => void {
     h(
       'main',
       { class: 'home' },
-      h('h1', {}, 'Tatame Timer'),
-      h('p', { class: 'lead' }, 'Timer de rounds para jiu-jitsu. A TV mostra o tempo; o celular controla.'),
+      h(
+        'header',
+        { class: 'home-head' },
+        h('img', { class: 'home-logo', src: './logo-512.png', alt: 'AngraFight Brazilian Jiu Jitsu' }),
+        h('div', {}, h('h1', {}, 'AngraFight'), h('p', { class: 'lead' }, 'Timer de rounds. A TV mostra o tempo; o celular controla.')),
+      ),
       h(
         'div',
         { class: 'cards' },

@@ -54,7 +54,7 @@ export function mountController(root: HTMLElement, code: string): () => void {
   const screen = h(
     'main',
     { class: 'controller' },
-    h('header', {}, h('a', { href: '#/', class: 'brand' }, 'Tatame Timer'), h('span', { class: 'room' }, `Sala ${code}`), status),
+    h('header', {}, h('a', { href: '#/', class: 'brand' }, h('img', { src: './logo-192.png', alt: '' }), 'AngraFight'), h('span', { class: 'room' }, `Sala ${code}`), status),
     mirror,
     controls,
     panel.el,

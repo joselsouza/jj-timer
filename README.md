@@ -1,11 +1,17 @@
-# Tatame Timer
+# AngraFight
 
 Timer de rounds para academia de jiu-jitsu. A **TV mostra** e o **celular controla**.
+
+**No ar:**
+- Site: https://tatame-timer.joselsouza2.workers.dev (TV: `/#/tv` · controle: `/#/c/CODIGO` · solo: `/#/solo`)
+- Relay: `wss://jj-timer-relay.joselsouza2.workers.dev` (saúde: `/health`)
 
 - Tela gigante com fase (Preparação / Round / Descanso), relógio e "Round X de Y"
 - Cores por fase: amarelo (preparação), preto (round), verde (descanso)
 - Apitos na troca de fase e nos últimos 3 segundos (Web Audio, sem arquivos)
-- Presets Kids 3min×6, Adulto 5min×10, NoGi 5min×8, Drill 2min×10 + ajuste fino, salvos no aparelho
+- Presets Kids 3min×6, Adulto 5min×10, NoGi 5min×8, Drill 2min×10, todos com 10 s de preparação e
+  1 min de descanso (30 s no Drill). Preparação, round, descanso e rounds são editáveis no ajuste fino
+  e ficam salvos no aparelho
 - Controle remoto / teclado, tela cheia, tela sempre acesa
 - Pareamento por QR code; vários celulares podem controlar a mesma TV
 
@@ -37,8 +43,21 @@ npm run typecheck
 ```
 
 Abra a TV por `http://<IP-do-computador>:5173/#/tv` (não `localhost`) para o QR code
-funcionar no celular na mesma rede. Se o celular não conectar no relay, libere o processo
-`workerd` no firewall do macOS (Ajustes → Rede → Firewall).
+funcionar no celular na mesma rede.
+
+**Teste local pelo celular e firewall do macOS.** O relay local (`wrangler dev`) roda no processo
+`workerd`, que o firewall do macOS pode bloquear para conexões vindas da rede. O sintoma é que a TV
+no próprio Mac conecta, mas o celular fica em "Conectando…". Para liberar só durante os testes:
+
+1. Ajustes do Sistema → Rede → Firewall → Opções…
+2. Clique em "+" e adicione o binário `workerd`, que fica em
+   `node_modules/@cloudflare/workerd-darwin-arm64/bin/workerd` (na raiz do projeto)
+3. Marque "Permitir conexões de entrada"
+
+Ou, pelo Terminal:
+`sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add "$PWD/node_modules/@cloudflare/workerd-darwin-arm64/bin/workerd" && sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$PWD/node_modules/@cloudflare/workerd-darwin-arm64/bin/workerd"`
+
+A rota oficial é o relay publicado: sem firewall a configurar, funciona em qualquer rede.
 
 ### Teclas (controle remoto / teclado)
 
@@ -50,22 +69,35 @@ funcionar no celular na mesma rede. Se o celular não conectar no relay, libere 
 | Trocar preset (parado) | ▲ / ▼ |
 | Tela cheia | F |
 
-## Publicação
+## Publicação (Cloudflare, plano gratuito)
 
-1. **Relay**: `cd apps/relay && npx wrangler deploy` gera `wss://jj-timer-relay.<conta>.workers.dev`.
-2. **Site**: crie `apps/web/.env.production` com `VITE_RELAY_URL=wss://…` e publique `apps/web/dist`
-   (`npm run build`) no Cloudflare Pages ou na Vercel.
+Pré-requisito: `npx wrangler login` (o wrangler já vem nas dependências) (abre o navegador uma vez; confira com `npx wrangler whoami`).
+
+```bash
+npm run deploy:relay   # Worker + Durable Object (SQLite, grátis) → wss://jj-timer-relay.<conta>.workers.dev
+npm run deploy:web     # build + Workers Static Assets → https://tatame-timer.<conta>.workers.dev
+```
+
+As URLs que o build usa ficam em `apps/web/.env.production` (site) e `apps/web/.env.android` (app).
+Em outra conta Cloudflare, troque o subdomínio nesses dois arquivos antes do deploy.
 
 ## App Android TV / Google TV / Fire TV
 
 Funciona em qualquer TV com um dongle HDMI (Fire TV Stick, Chromecast com Google TV, TV Box Android).
 
-1. Copie `apps/web/.env.android.example` para `apps/web/.env.android` e preencha as URLs publicadas.
-   O QR code precisa apontar para o site público, pois o app roda a partir de arquivos locais.
-2. `npm run android:sync` (gera o build web e copia para o projeto Android)
-3. `npm run android:open` para abrir no Android Studio, ou `cd android && ./gradlew assembleDebug`
-   (precisa do Android SDK). O APK sai em `android/app/build/outputs/apk/debug/`.
-4. Instalar na TV/Fire Stick com depuração ADB ativa: `adb connect <ip-da-tv> && adb install app-debug.apk`
+1. `apps/web/.env.android` já aponta para o relay e o site publicados. O QR code precisa apontar para
+   o site público, porque o app roda a partir de arquivos locais.
+2. Android SDK (uma vez):
+   ```bash
+   brew install --cask android-commandlinetools
+   export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+   yes | sdkmanager --licenses
+   sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+   ```
+3. `npm run android:apk` faz o build web, copia para o projeto Android e roda o Gradle.
+   O APK sai em `android/app/build/outputs/apk/debug/app-debug.apk`.
+4. Para instalar na TV ou no Fire Stick, ative a depuração ADB no aparelho e rode
+   `adb connect <ip-da-tv> && adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
 
 No app, a TV mantém a tela acesa (`FLAG_KEEP_SCREEN_ON`), toca os apitos sem precisar de toque e
 aparece na tela inicial do Android TV (launcher leanback + banner).

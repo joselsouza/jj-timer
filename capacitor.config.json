@@ -1,6 +1,6 @@
 {
   "appId": "app.tatametimer.tv",
-  "appName": "Tatame Timer",
+  "appName": "AngraFight",
   "webDir": "apps/web/dist",
   "android": {
     "allowMixedContent": false,
