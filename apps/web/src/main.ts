@@ -1,5 +1,6 @@
 import { ROOM_RE } from '@jjt/core';
 import { startsAsTv } from './lib/env';
+import './main-fonts';
 import './styles.css';
 import { mountController } from './views/controller';
 import { mountHome } from './views/home';

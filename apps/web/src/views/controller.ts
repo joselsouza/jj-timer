@@ -32,7 +32,7 @@ export function mountController(root: HTMLElement, code: string): () => void {
   const confirmRestart = (): boolean =>
     !snap || snap.status === 'idle' || snap.status === 'done' || confirm('Isso reinicia o treino em andamento. Continuar?');
 
-  const toggleBtn = h('button', { class: 'big toggle', type: 'button', onclick: () => send({ t: 'toggle' }) }, 'Iniciar');
+  const toggleBtn = h('button', { class: 'btn btn-primario big toggle', type: 'button', onclick: () => send({ t: 'toggle' }) }, 'Iniciar');
   const controls = h(
     'section',
     { class: 'controls' },
@@ -40,9 +40,9 @@ export function mountController(root: HTMLElement, code: string): () => void {
     h(
       'div',
       { class: 'row' },
-      h('button', { type: 'button', onclick: () => send({ t: 'prev' }) }, '⏮ Anterior'),
-      h('button', { type: 'button', onclick: () => confirmRestart() && send({ t: 'reset' }) }, '↺ Reiniciar'),
-      h('button', { type: 'button', onclick: () => send({ t: 'next' }) }, 'Próxima ⏭'),
+      h('button', { class: 'btn btn-secundario', type: 'button', onclick: () => send({ t: 'prev' }) }, '⏮ Anterior'),
+      h('button', { class: 'btn btn-secundario', type: 'button', onclick: () => confirmRestart() && send({ t: 'reset' }) }, '↺ Reiniciar'),
+      h('button', { class: 'btn btn-secundario', type: 'button', onclick: () => send({ t: 'next' }) }, 'Próxima ⏭'),
     ),
   );
 
@@ -54,7 +54,13 @@ export function mountController(root: HTMLElement, code: string): () => void {
   const screen = h(
     'main',
     { class: 'controller' },
-    h('header', {}, h('a', { href: '#/', class: 'brand' }, h('img', { src: './logo-192.png', alt: '' }), 'AngraFight'), h('span', { class: 'room' }, `Sala ${code}`), status),
+    h(
+      'header',
+      { class: 'topbar' },
+      h('a', { href: '#/', class: 'marca' }, h('img', { src: './logo-192.png', alt: '' }), h('img', { class: 'logotipo', src: './logotipo.png', alt: 'angrafight' })),
+      status,
+    ),
+    h('div', { class: 'ctl-titulo' }, h('span', { class: 'eyebrow' }, `Sala ${code}`), h('h1', {}, 'Controle')),
     mirror,
     controls,
     panel.el,

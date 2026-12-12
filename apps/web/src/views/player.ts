@@ -69,7 +69,7 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
           h(
             'div',
             { class: 'pair-text' },
-            h('div', { class: 'pair-title' }, 'Controle pelo celular'),
+            h('span', { class: 'eyebrow pair-title' }, 'Controle pelo celular'),
             h('div', { class: 'pair-code' }, room.code),
             h('div', { class: 'pair-status' }, dot, h('span', { class: 'pair-status-text' }, 'conectando…')),
             linkIsLocalOnly()

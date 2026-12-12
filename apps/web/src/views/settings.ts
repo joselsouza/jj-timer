@@ -41,7 +41,7 @@ export function settingsPanel(opts: {
   );
 
   const values: Partial<Record<keyof Config, HTMLElement>> = {};
-  const applyBtn = h('button', { class: 'apply', type: 'button', disabled: true }, 'Aplicar ajustes') as HTMLButtonElement;
+  const applyBtn = h('button', { class: 'btn btn-primario apply', type: 'button', disabled: true }, 'Aplicar ajustes') as HTMLButtonElement;
 
   const change = (f: Field, dir: number): void => {
     draft = sanitizeConfig({ ...draft, [f.key]: draft[f.key] + dir * f.step }, draft);
@@ -80,9 +80,9 @@ export function settingsPanel(opts: {
   const el = h(
     'section',
     { class: 'settings' },
-    h('h2', {}, 'Presets'),
+    h('span', { class: 'eyebrow' }, 'Presets'),
     h('div', { class: 'presets' }, ...presetBtns),
-    h('h2', {}, 'Ajuste fino'),
+    h('span', { class: 'eyebrow' }, 'Ajuste fino'),
     h('div', { class: 'steppers' }, ...rows),
     applyBtn,
   );
