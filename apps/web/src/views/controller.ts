@@ -1,6 +1,7 @@
 import { formatClock, PRESET_MAP, PRESETS, type Command, type ServerMsg, type Snapshot } from '@jjt/core';
 import { connect, type ConnStatus } from '../lib/conn';
 import { h, setText } from '../lib/dom';
+import { icon } from '../lib/icons';
 import { uid } from '../lib/storage';
 import { settingsPanel } from './settings';
 
@@ -40,9 +41,9 @@ export function mountController(root: HTMLElement, code: string): () => void {
     h(
       'div',
       { class: 'row' },
-      h('button', { class: 'btn btn-secundario', type: 'button', onclick: () => send({ t: 'prev' }) }, '⏮ Anterior'),
-      h('button', { class: 'btn btn-secundario', type: 'button', onclick: () => confirmRestart() && send({ t: 'reset' }) }, '↺ Reiniciar'),
-      h('button', { class: 'btn btn-secundario', type: 'button', onclick: () => send({ t: 'next' }) }, 'Próxima ⏭'),
+      h('button', { class: 'btn btn-secundario', type: 'button', onclick: () => send({ t: 'prev' }) }, icon('prev'), 'Anterior'),
+      h('button', { class: 'btn btn-secundario', type: 'button', onclick: () => confirmRestart() && send({ t: 'reset' }) }, icon('reset'), 'Reiniciar'),
+      h('button', { class: 'btn btn-secundario', type: 'button', onclick: () => send({ t: 'next' }) }, 'Próxima', icon('next')),
     ),
   );
 

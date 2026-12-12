@@ -1085,3 +1085,32 @@ body.is-player .drawer.open {
     animation: none;
   }
 }
+
+/* Ícones SVG (substituem os antigos glifos/emojis) */
+.icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+.icon {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+.bar button,
+.drawer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.controls .row .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+}
+.controls .row .btn .icon {
+  width: 0.95em;
+  height: 0.95em;
+}

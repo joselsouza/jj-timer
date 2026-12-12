@@ -16,6 +16,7 @@ import qrcode from 'qrcode-generator';
 import { audioReady, sounds, unlock } from '../lib/audio';
 import { connect, type Conn, type ConnStatus } from '../lib/conn';
 import { h, setText } from '../lib/dom';
+import { icon, type IconName } from '../lib/icons';
 import { controllerLink, linkIsLocalOnly } from '../lib/env';
 import { actionFor, registerTvKeys, type Action } from '../lib/keys';
 import { fullscreenSupported, installWakeLock, toggleFullscreen } from '../lib/screen';
@@ -48,11 +49,11 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
   const clock = h('div', { class: 'clock' });
   const sub = h('div', { class: 'sub' });
   const toast = h('div', { class: 'toast' });
-  const audioHint = h('div', { class: 'audio-hint' }, '🔈 Aperte OK ou toque na tela para ativar o som');
+  const audioHint = h('div', { class: 'audio-hint' }, 'Aperte OK ou toque na tela para ativar o som');
   const hint = h(
     'div',
     { class: 'key-hint' },
-    'OK / Espaço: iniciar·pausar   ◀ ▶ fases   ▲ ▼ presets   segurar OK: reiniciar',
+    'OK / Espaço: iniciar ou pausar   setas laterais: fases   setas cima/baixo: presets   segurar OK: reiniciar',
   );
 
   // Pareamento (só no modo TV)
@@ -91,19 +92,19 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
     onApply: (config) => dispatch({ t: 'setConfig', config }),
     onRestore: () => dispatch({ t: 'restorePresets' }),
   });
-  const drawer = h('div', { class: 'drawer' }, h('button', { class: 'drawer-close', type: 'button', onclick: () => showDrawer(false) }, '✕'), panel.el);
-  const btn = (text: string, title: string, fn: () => void): HTMLElement =>
-    h('button', { type: 'button', title, 'aria-label': title, onclick: (e: Event) => (e.stopPropagation(), fn()) }, text);
-  const playBtn = btn('▶', 'Iniciar/pausar (Espaço)', () => dispatch({ t: 'toggle' }));
+  const drawer = h('div', { class: 'drawer' }, h('button', { class: 'drawer-close', type: 'button', onclick: () => showDrawer(false), 'aria-label': 'Fechar' }, icon('close')), panel.el);
+  const btn = (name: IconName, title: string, fn: () => void): HTMLElement =>
+    h('button', { type: 'button', title, 'aria-label': title, onclick: (e: Event) => (e.stopPropagation(), fn()) }, icon(name));
+  const playBtn = btn('play', 'Iniciar/pausar (Espaço)', () => dispatch({ t: 'toggle' }));
   const bar = h(
     'nav',
     { class: 'bar' },
-    btn('⏮', 'Fase anterior (◀)', () => dispatch({ t: 'prev' })),
+    btn('prev', 'Fase anterior (seta esquerda)', () => dispatch({ t: 'prev' })),
     playBtn,
-    btn('⏭', 'Próxima fase (▶)', () => dispatch({ t: 'next' })),
-    btn('↺', 'Reiniciar (R)', () => dispatch({ t: 'reset' })),
-    btn('⚙', 'Ajustes', () => showDrawer(true)),
-    fullscreenSupported() ? btn('⛶', 'Tela cheia (F)', toggleFullscreen) : null,
+    btn('next', 'Próxima fase (seta direita)', () => dispatch({ t: 'next' })),
+    btn('reset', 'Reiniciar (R)', () => dispatch({ t: 'reset' })),
+    btn('settings', 'Ajustes', () => showDrawer(true)),
+    fullscreenSupported() ? btn('fullscreen', 'Tela cheia (F)', toggleFullscreen) : null,
   );
 
   const logo = h('img', { class: 'brand-logo', src: './logo-512.png', alt: 'AngraFight' });
@@ -184,7 +185,11 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
     screen.classList.toggle('is-paused', state.status === 'paused');
     screen.classList.toggle('is-running', state.status === 'running');
     setText(clock, formatClock(ms));
-    setText(playBtn, state.status === 'running' ? '⏸' : '▶');
+    const playIcon: IconName = state.status === 'running' ? 'pause' : 'play';
+    if (playBtn.dataset.icon !== playIcon) {
+      playBtn.dataset.icon = playIcon;
+      playBtn.replaceChildren(icon(playIcon));
+    }
 
     const { rounds } = state.config;
     if (state.status === 'idle') {
