@@ -2,6 +2,8 @@
 // o "agora" (epoch ms) sempre entra como parâmetro. Isso deixa tudo testável
 // e igual em qualquer plataforma (TV, celular, Roku via porte, etc.).
 
+import { PRESET_MAP } from './presets';
+
 export type Phase = 'prep' | 'round' | 'rest';
 export type Status = 'idle' | 'running' | 'paused' | 'done';
 
@@ -25,6 +27,8 @@ export interface TimerState {
   remainingMs: number; // vale quando idle/paused/done
   config: Config;
   presetId: string | null;
+  /** Valores atuais de cada preset (o ajuste fino edita o preset selecionado). */
+  presets: Record<string, Config>;
   seq: number; // incrementa a cada mudança de estado
 }
 
@@ -36,7 +40,8 @@ export type Command =
   | { t: 'next' }
   | { t: 'prev' }
   | { t: 'setConfig'; config: Config }
-  | { t: 'preset'; id: string };
+  | { t: 'preset'; id: string }
+  | { t: 'restorePresets' };
 
 export type TimerEvent =
   | { type: 'phase'; from: Step | null; to: Step }
@@ -69,8 +74,12 @@ export function sequence(c: Config): Step[] {
   return steps;
 }
 
-export function initialState(config: Config, presetId: string | null = null): TimerState {
-  return { status: 'idle', idx: 0, endsAt: null, remainingMs: config.roundS * 1000, config, presetId, seq: 0 };
+export function initialState(
+  config: Config,
+  presetId: string | null = null,
+  presets: Record<string, Config> = PRESET_MAP,
+): TimerState {
+  return { status: 'idle', idx: 0, endsAt: null, remainingMs: config.roundS * 1000, config, presetId, presets, seq: 0 };
 }
 
 export function currentStep(s: TimerState): Step | null {
@@ -89,8 +98,13 @@ interface Result {
 }
 
 const bump = (s: TimerState, patch: Partial<TimerState>): TimerState => ({ ...s, ...patch, seq: s.seq + 1 });
-const fresh = (config: Config, presetId: string | null, prev: TimerState): TimerState => ({
-  ...initialState(config, presetId),
+const fresh = (
+  config: Config,
+  presetId: string | null,
+  prev: TimerState,
+  presets: Record<string, Config> = prev.presets,
+): TimerState => ({
+  ...initialState(config, presetId, presets),
   seq: prev.seq + 1,
 });
 
@@ -123,7 +137,7 @@ export function tick(s: TimerState, now: number): Result {
   return { state, events };
 }
 
-export function apply(s: TimerState, cmd: Command, now: number, presets: Record<string, Config> = {}): Result {
+export function apply(s: TimerState, cmd: Command, now: number): Result {
   const events: TimerEvent[] = [];
   switch (cmd.t) {
     case 'start':
@@ -134,11 +148,11 @@ export function apply(s: TimerState, cmd: Command, now: number, presets: Record<
       if (s.status !== 'running') return { state: s, events };
       return { state: bump(s, { status: 'paused', endsAt: null, remainingMs: remaining(s, now) }), events };
     case 'toggle':
-      return apply(s, { t: s.status === 'running' ? 'pause' : 'start' }, now, presets);
+      return apply(s, { t: s.status === 'running' ? 'pause' : 'start' }, now);
     case 'reset':
       return { state: fresh(s.config, s.presetId, s), events };
     case 'next':
-      if (s.status === 'idle') return apply(s, { t: 'start' }, now, presets);
+      if (s.status === 'idle') return apply(s, { t: 'start' }, now);
       if (s.status === 'done') return { state: s, events };
       return { state: enter(s, s.idx + 1, now, s.status === 'running', events), events };
     case 'prev': {
@@ -152,12 +166,20 @@ export function apply(s: TimerState, cmd: Command, now: number, presets: Record<
     }
     case 'setConfig': {
       const config = sanitizeConfig(cmd.config, s.config);
+      // Com um preset selecionado, o ajuste fino salva no próprio preset.
+      if (s.presetId && s.presets[s.presetId]) {
+        return { state: fresh(config, s.presetId, s, { ...s.presets, [s.presetId]: config }), events };
+      }
       return { state: fresh(config, null, s), events };
     }
     case 'preset': {
-      const config = presets[cmd.id];
+      const config = s.presets[cmd.id];
       if (!config) return { state: s, events };
       return { state: fresh(config, cmd.id, s), events };
+    }
+    case 'restorePresets': {
+      const config = s.presetId && PRESET_MAP[s.presetId] ? PRESET_MAP[s.presetId] : s.config;
+      return { state: fresh(config, s.presetId, s, PRESET_MAP), events };
     }
   }
 }
@@ -171,6 +193,7 @@ export interface Snapshot {
   remainingMs: number;
   config: Config;
   presetId: string | null;
+  presets: Record<string, Config>;
   seq: number;
 }
 
@@ -184,8 +207,24 @@ export function snapshot(s: TimerState, now: number): Snapshot {
     remainingMs: remaining(s, now),
     config: s.config,
     presetId: s.presetId,
+    presets: s.presets,
     seq: s.seq,
   };
+}
+
+/** Duração curta para rótulos: 180 → "3min", 210 → "3:30", 45 → "45s". */
+export function formatDuration(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`;
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return s === 0 ? `${m}min` : `${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
+/** Saneia presets salvos: mantém só os conhecidos e completa os que faltam. */
+export function sanitizePresets(p: Record<string, Partial<Config>> | null | undefined): Record<string, Config> {
+  const out: Record<string, Config> = {};
+  for (const id in PRESET_MAP) out[id] = sanitizeConfig(p?.[id], PRESET_MAP[id]);
+  return out;
 }
 
 export function formatClock(ms: number): string {

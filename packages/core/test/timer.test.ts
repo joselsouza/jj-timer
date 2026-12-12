@@ -3,6 +3,8 @@ import {
   apply,
   currentStep,
   formatClock,
+  formatDuration,
+  sanitizePresets,
   initialState,
   PRESET_MAP,
   remaining,
@@ -95,10 +97,44 @@ describe('next / prev / reset', () => {
 
 describe('config e presets', () => {
   it('preset troca config e volta para idle', () => {
-    const { state } = apply(initialState(cfg), { t: 'preset', id: 'kids' }, T0, PRESET_MAP);
+    const { state } = apply(initialState(cfg), { t: 'preset', id: 'kids' }, T0);
     expect(state.config).toEqual(PRESET_MAP.kids);
     expect(state.presetId).toBe('kids');
     expect(formatClock(state.remainingMs)).toBe('03:00');
+  });
+  it('ajuste fino com preset selecionado edita o próprio preset', () => {
+    let { state } = apply(initialState(cfg), { t: 'preset', id: 'kids' }, T0);
+    const edited = { ...PRESET_MAP.kids, roundS: 210, rounds: 7 };
+    ({ state } = apply(state, { t: 'setConfig', config: edited }, T0));
+    expect(state.presetId).toBe('kids');
+    expect(state.presets.kids).toEqual(edited);
+    expect(state.config).toEqual(edited);
+    // trocar de preset e voltar mantém a edição
+    ({ state } = apply(state, { t: 'preset', id: 'drill' }, T0));
+    ({ state } = apply(state, { t: 'preset', id: 'kids' }, T0));
+    expect(state.config).toEqual(edited);
+    expect(snapshot(state, T0).presets.kids).toEqual(edited);
+    // os outros presets não mudam
+    expect(state.presets.adulto).toEqual(PRESET_MAP.adulto);
+  });
+  it('ajuste fino sem preset vira configuração personalizada', () => {
+    let { state } = apply(initialState(cfg), { t: 'setConfig', config: { ...cfg, rounds: 4 } }, T0);
+    expect(state.presetId).toBeNull();
+    expect(state.presets).toEqual(PRESET_MAP);
+  });
+  it('restaurar presets volta aos valores originais', () => {
+    let { state } = apply(initialState(cfg), { t: 'preset', id: 'kids' }, T0);
+    ({ state } = apply(state, { t: 'setConfig', config: { ...PRESET_MAP.kids, rounds: 9 } }, T0));
+    ({ state } = apply(state, { t: 'restorePresets' }, T0));
+    expect(state.presets).toEqual(PRESET_MAP);
+    expect(state.config).toEqual(PRESET_MAP.kids);
+  });
+  it('formatDuration e sanitizePresets', () => {
+    expect([formatDuration(180), formatDuration(210), formatDuration(45)]).toEqual(['3min', '3:30', '45s']);
+    expect(sanitizePresets({ kids: { rounds: 500 } as Partial<Config>, intruso: cfg } as never)).toEqual({
+      ...PRESET_MAP,
+      kids: { ...PRESET_MAP.kids, rounds: 99 },
+    });
   });
   it('sanitiza valores fora do limite', () => {
     expect(sanitizeConfig({ prepS: -5, roundS: 99999, restS: Number.NaN, rounds: 0 }, cfg)).toEqual({

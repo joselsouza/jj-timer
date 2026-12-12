@@ -596,6 +596,57 @@ body.is-controller {
 .preset.active span {
   color: rgba(255, 255, 255, 0.7);
 }
+.preset {
+  position: relative;
+}
+.preset-tag {
+  display: none;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: var(--raio);
+  font-family: var(--fonte-mono);
+  font-size: 9.5px;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--texto-2);
+}
+.preset.edited .preset-tag {
+  display: block;
+}
+.preset.active .preset-tag {
+  color: rgba(255, 255, 255, 0.75);
+}
+.ajuste-alvo {
+  margin: -4px 0 12px;
+  font-size: 13px;
+  color: var(--texto-2);
+}
+.stepper .value.alterado {
+  color: #a86a12;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.restaurar {
+  display: block;
+  margin: 14px auto 0;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--texto-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.restaurar:hover {
+  color: var(--texto);
+}
 .steppers {
   background: var(--superficie);
   border: 1px solid var(--borda);

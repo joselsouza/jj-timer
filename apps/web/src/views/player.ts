@@ -3,7 +3,6 @@ import {
   currentStep,
   formatClock,
   initialState,
-  PRESET_MAP,
   PRESETS,
   remaining,
   snapshot,
@@ -34,12 +33,12 @@ const LABEL: Record<string, string> = {
   done: 'FIM',
 };
 
-const VALID_CMDS = new Set(['start', 'pause', 'toggle', 'reset', 'next', 'prev', 'setConfig', 'preset']);
+const VALID_CMDS = new Set(['start', 'pause', 'toggle', 'reset', 'next', 'prev', 'setConfig', 'preset', 'restorePresets']);
 const HOLD_RESET_MS = 1200;
 
 export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void {
   const saved = loadSaved();
-  let state: TimerState = initialState(saved.config, saved.presetId);
+  let state: TimerState = initialState(saved.config, saved.presetId, saved.presets);
   let lastBeepSec = -1;
   let lastPhaseKey = '';
 
@@ -90,6 +89,7 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
   const panel = settingsPanel({
     onPreset: (id) => dispatch({ t: 'preset', id }),
     onApply: (config) => dispatch({ t: 'setConfig', config }),
+    onRestore: () => dispatch({ t: 'restorePresets' }),
   });
   const drawer = h('div', { class: 'drawer' }, h('button', { class: 'drawer-close', type: 'button', onclick: () => showDrawer(false) }, '✕'), panel.el);
   const btn = (text: string, title: string, fn: () => void): HTMLElement =>
@@ -124,7 +124,7 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
   root.replaceChildren(screen);
 
   // ---------- Lógica ----------
-  const persist = (): void => saveSaved({ config: state.config, presetId: state.presetId });
+  const persist = (): void => saveSaved({ config: state.config, presetId: state.presetId, presets: state.presets });
 
   const onEvents = (events: TimerEvent[]): void => {
     if (state.status !== 'running' && state.status !== 'done') return;
@@ -138,13 +138,16 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
 
   const dispatch = (cmd: Command): void => {
     const prevSeq = state.seq;
-    const r = apply(state, cmd, Date.now(), PRESET_MAP);
+    const r = apply(state, cmd, Date.now());
     state = r.state;
     onEvents(r.events);
-    if (cmd.t === 'setConfig' || cmd.t === 'preset') {
+    if (cmd.t === 'setConfig' || cmd.t === 'preset' || cmd.t === 'restorePresets') {
       persist();
       const p = PRESETS.find((x) => x.id === state.presetId);
-      flash(p ? `${p.name} · ${state.config.rounds} × ${formatClock(state.config.roundS * 1000)}` : 'Ajustes aplicados');
+      const resumo = `${state.config.rounds} × ${formatClock(state.config.roundS * 1000)}`;
+      if (cmd.t === 'restorePresets') flash('Presets originais restaurados');
+      else if (cmd.t === 'setConfig') flash(p ? `${p.name} atualizado · ${resumo}` : `Personalizado · ${resumo}`);
+      else flash(p ? `${p.name} · ${resumo}` : resumo);
     }
     if (state.seq !== prevSeq) {
       broadcast();
@@ -195,7 +198,7 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
       setText(sub, `Round ${step!.round} de ${rounds}`);
     }
     audioHint.classList.toggle('show', !audioReady());
-    panel.sync(state.config, state.presetId);
+    panel.sync(state.config, state.presetId, state.presets);
 
     // Bipes nos últimos 3 segundos de cada fase
     const sec = Math.ceil(ms / 1000);

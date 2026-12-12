@@ -1,4 +1,4 @@
-import { DEFAULT_PRESET, ROOM_ALPHABET, sanitizeConfig, type Config } from '@jjt/core';
+import { DEFAULT_PRESET, ROOM_ALPHABET, sanitizeConfig, sanitizePresets, type Config } from '@jjt/core';
 
 const K_CONFIG = 'jjt:config';
 const K_ROOM = 'jjt:room';
@@ -22,14 +22,20 @@ function write(k: string, v: unknown): void {
 export interface Saved {
   config: Config;
   presetId: string | null;
+  /** Presets com os ajustes feitos pela academia */
+  presets: Record<string, Config>;
 }
 
 /** Última configuração usada: "fica salvo para a próxima aula". */
 export function loadSaved(): Saved {
   const s = read<Saved>(K_CONFIG);
+  const presets = sanitizePresets(s?.presets);
+  const presetId = s ? (s.presetId && presets[s.presetId] ? s.presetId : null) : DEFAULT_PRESET.id;
   return {
-    config: sanitizeConfig(s?.config, DEFAULT_PRESET.config),
-    presetId: s ? s.presetId ?? null : DEFAULT_PRESET.id,
+    // Com preset selecionado, o preset salvo manda (mantém os dois sempre iguais).
+    config: presetId ? presets[presetId] : sanitizeConfig(s?.config, DEFAULT_PRESET.config),
+    presetId,
+    presets,
   };
 }
 export const saveSaved = (s: Saved): void => write(K_CONFIG, s);

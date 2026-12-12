@@ -1,4 +1,4 @@
-import { formatClock, PRESETS, type Command, type ServerMsg, type Snapshot } from '@jjt/core';
+import { formatClock, PRESET_MAP, PRESETS, type Command, type ServerMsg, type Snapshot } from '@jjt/core';
 import { connect, type ConnStatus } from '../lib/conn';
 import { h, setText } from '../lib/dom';
 import { uid } from '../lib/storage';
@@ -49,6 +49,7 @@ export function mountController(root: HTMLElement, code: string): () => void {
   const panel = settingsPanel({
     onPreset: (id) => confirmRestart() && send({ t: 'preset', id }),
     onApply: (config) => confirmRestart() && send({ t: 'setConfig', config }),
+    onRestore: () => confirmRestart() && send({ t: 'restorePresets' }),
   });
 
   const screen = h(
@@ -95,7 +96,7 @@ export function mountController(root: HTMLElement, code: string): () => void {
     );
     setText(toggleBtn, snap.status === 'running' ? 'Pausar' : snap.status === 'paused' ? 'Continuar' : 'Iniciar');
     toggleBtn.classList.toggle('running', snap.status === 'running');
-    panel.sync(snap.config, snap.presetId);
+    panel.sync(snap.config, snap.presetId, snap.presets ?? PRESET_MAP);
   };
 
   const conn = connect(code, 'ctl', {
