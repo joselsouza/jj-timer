@@ -1,6 +1,12 @@
 # Site estático servido pela Cloudflare (Workers Static Assets, plano gratuito).
 name = "tatame-timer"
 compatibility_date = "2025-06-01"
+# Mantém também o endereço antigo *.workers.dev funcionando.
+workers_dev = true
+
+# Domínio próprio (a zona angrafight.com.br está na mesma conta Cloudflare;
+# o wrangler cria o registro DNS e o certificado automaticamente).
+routes = [{ pattern = "timer.angrafight.com.br", custom_domain = true }]
 
 [assets]
 directory = "./dist"

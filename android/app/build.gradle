@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "app.tatametimer.tv"
+    namespace = "br.com.angrafight.timer"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.tatametimer.tv"
+        applicationId "br.com.angrafight.timer"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

@@ -3,7 +3,8 @@
 Timer de rounds para academia de jiu-jitsu. A **TV mostra** e o **celular controla**.
 
 **No ar:**
-- Site: https://tatame-timer.joselsouza2.workers.dev (TV: `/#/tv` · controle: `/#/c/CODIGO` · solo: `/#/solo`)
+- Site: **https://timer.angrafight.com.br** (TV: `/#/tv` · controle: `/#/c/CODIGO` · solo: `/#/solo`)
+  — também em https://tatame-timer.joselsouza2.workers.dev
 - Relay: `wss://jj-timer-relay.joselsouza2.workers.dev` (saúde: `/health`)
 
 - Tela gigante com fase (Preparação / Round / Descanso), relógio e "Round X de Y"
@@ -75,11 +76,15 @@ Pré-requisito: `npx wrangler login` (o wrangler já vem nas dependências) (abr
 
 ```bash
 npm run deploy:relay   # Worker + Durable Object (SQLite, grátis) → wss://jj-timer-relay.<conta>.workers.dev
-npm run deploy:web     # build + Workers Static Assets → https://tatame-timer.<conta>.workers.dev
+npm run deploy:web     # build + Workers Static Assets → https://timer.angrafight.com.br (+ *.workers.dev)
 ```
 
-As URLs que o build usa ficam em `apps/web/.env.production` (site) e `apps/web/.env.android` (app).
-Em outra conta Cloudflare, troque o subdomínio nesses dois arquivos antes do deploy.
+As URLs que o build usa ficam em `apps/web/.env.production` (site) e `apps/web/.env.android` (app);
+o QR code aponta para `VITE_PUBLIC_URL` (`https://timer.angrafight.com.br`).
+
+**Domínio próprio:** `apps/web/wrangler.toml` declara `timer.angrafight.com.br` como *custom domain*.
+Como a zona `angrafight.com.br` está na mesma conta Cloudflare, o `wrangler deploy` cria sozinho o
+registro DNS e o certificado HTTPS. `workers_dev = true` mantém o endereço `*.workers.dev` no ar.
 
 ## App Android TV / Google TV / Fire TV
 
@@ -93,11 +98,23 @@ Funciona em qualquer TV com um dongle HDMI (Fire TV Stick, Chromecast com Google
    export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
    yes | sdkmanager --licenses
    sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+   echo "sdk.dir=$ANDROID_HOME" > android/local.properties
    ```
 3. `npm run android:apk` faz o build web, copia para o projeto Android e roda o Gradle.
    O APK sai em `android/app/build/outputs/apk/debug/app-debug.apk`.
 4. Para instalar na TV ou no Fire Stick, ative a depuração ADB no aparelho e rode
    `adb connect <ip-da-tv> && adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
+
+Identificador do app: `br.com.angrafight.timer` (não mude depois de publicar em loja).
+
+**Testar no emulador de Android TV** (opcional):
+```bash
+sdkmanager "emulator" "system-images;android-34;android-tv;arm64-v8a"
+avdmanager create avd -n angrafight_tv -k "system-images;android-34;android-tv;arm64-v8a" -d tv_1080p
+$ANDROID_HOME/emulator/emulator -avd angrafight_tv &
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+O app aparece em *Apps* com o banner da AngraFight e abre direto na tela da TV.
 
 No app, a TV mantém a tela acesa (`FLAG_KEEP_SCREEN_ON`), toca os apitos sem precisar de toque e
 aparece na tela inicial do Android TV (launcher leanback + banner).

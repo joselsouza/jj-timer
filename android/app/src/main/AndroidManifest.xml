@@ -4,6 +4,7 @@
     <!-- Android TV / Google TV / Fire TV: sem tela de toque, com launcher leanback -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
 
     <application
         android:allowBackup="true"

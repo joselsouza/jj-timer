@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">AngraFight</string>
     <string name="title_activity_main">AngraFight</string>
-    <string name="package_name">app.tatametimer.tv</string>
-    <string name="custom_url_scheme">app.tatametimer.tv</string>
+    <string name="package_name">br.com.angrafight.timer</string>
+    <string name="custom_url_scheme">br.com.angrafight.timer</string>
 </resources>

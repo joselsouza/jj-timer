@@ -1,5 +1,5 @@
 {
-  "appId": "app.tatametimer.tv",
+  "appId": "br.com.angrafight.timer",
   "appName": "AngraFight",
   "webDir": "apps/web/dist",
   "android": {
