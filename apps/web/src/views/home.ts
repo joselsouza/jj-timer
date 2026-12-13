@@ -30,9 +30,9 @@ export function mountHome(root: HTMLElement): () => void {
           h(
             'p',
             { class: 'sub' },
-            'Aponte a câmera do celular para o QR code que aparece na TV. Por segurança, ele muda a cada 24 horas.',
+            'O QR code aparece na tela da TV: abra o timer nela com "Esta tela é a TV" e aponte a câmera do celular para o QR. Por segurança, ele muda a cada 24 horas.',
           ),
-          h('div', { class: 'divisor' }, h('span', {}, 'ou use esta tela')),
+          h('div', { class: 'divisor' }, h('span', {}, 'abrir nesta tela')),
           h(
             'div',
             { class: 'opcoes' },
