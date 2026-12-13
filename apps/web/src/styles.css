@@ -182,37 +182,6 @@ button {
     var(--cruz) bottom left / 11px no-repeat, var(--cruz) bottom right / 11px no-repeat;
 }
 
-.campo label {
-  display: block;
-  font-family: var(--fonte-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--texto-2);
-  margin-bottom: 8px;
-}
-.input {
-  display: block;
-  width: 100%;
-  height: 46px;
-  padding: 0 14px;
-  border-radius: var(--raio);
-  border: 1px solid var(--borda);
-  background: var(--superficie-2);
-  transition: border-color var(--rapido), background var(--rapido);
-}
-.input:focus {
-  outline: none;
-  border-color: var(--tinta);
-  background: #fff;
-}
-.err {
-  color: var(--erro);
-  font-size: 13px;
-  margin-top: 6px;
-  min-height: 1px;
-}
 
 .logotipo {
   display: block;
@@ -282,23 +251,6 @@ button {
   color: var(--texto-2);
   margin: 0 0 24px;
   font-size: 14px;
-}
-.home form .btn {
-  width: 100%;
-  height: 48px;
-  margin-top: 14px;
-}
-.code-input {
-  font-family: var(--fonte-mono);
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-}
-.code-input::placeholder {
-  letter-spacing: 0.12em;
-  font-size: 15px;
-  color: var(--texto-3);
 }
 .divisor {
   display: flex;
@@ -892,12 +844,11 @@ body.is-player .drawer.open {
   height: 1vh;
   margin-right: 1.2vh;
 }
-.pair-code {
-  font-family: var(--fonte-mono);
-  font-size: 6.6vh;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  margin: 0.8vh 0 0.4vh;
+.pair-hint {
+  margin: 1vh 0 0.8vh;
+  font-size: 2vh;
+  line-height: 1.35;
+  color: var(--texto-2);
 }
 .pair-status {
   font-family: var(--fonte-mono);
@@ -911,19 +862,25 @@ body.is-player .drawer.open {
   font-size: 1.8vh;
   color: var(--erro);
 }
-.mini-code {
+.mini-qr {
   position: absolute;
-  right: 5vw;
+  right: 4vw;
   top: 4vh;
-  font-family: var(--fonte-mono);
-  font-size: 2.6vh;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  opacity: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
 }
-.is-running .mini-code,
-.is-paused .mini-code {
-  opacity: 0.6;
+.mini-qr .qr {
+  width: 13vh;
+  height: 13vh;
+}
+.mini-qr-status {
+  margin-top: 0.8vh;
+  line-height: 0;
+}
+.is-running .mini-qr,
+.is-paused .mini-qr {
+  display: flex;
 }
 .dot {
   display: inline-block;
@@ -1249,4 +1206,11 @@ body.is-player .drawer.open {
 .home-rodape a {
   color: var(--texto-2);
   text-underline-offset: 3px;
+}
+
+/* Controle: QR code expirado */
+.ctl-expirado p {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--texto-2);
 }

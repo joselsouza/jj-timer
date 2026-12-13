@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { MAX_MSG_BYTES, ROOM_RE, type ClientMsg, type Role, type ServerMsg, type Snapshot } from '@jjt/core';
+import { MAX_MSG_BYTES, PAIR_TOKEN_RE, ROOM_RE, type ClientMsg, type Role, type ServerMsg, type Snapshot } from '@jjt/core';
 
 // Relay "burro": uma sala (Durable Object) por TV. Não conta tempo, só repassa
 // comandos do celular para a TV e o estado da TV para os celulares.
@@ -28,6 +28,19 @@ export default {
 interface TvAttachment {
   snap: Snapshot | null;
 }
+interface CtlAttachment {
+  token: string;
+}
+
+/** Celular com QR vencido: abre e fecha na hora com o motivo (o navegador não lê o status HTTP). */
+function rejectExpired(): Response {
+  const pair = new WebSocketPair();
+  const server = pair[1];
+  server.accept();
+  server.send(JSON.stringify({ type: 'error', code: 'expired' } satisfies ServerMsg));
+  server.close(4001, 'expired');
+  return new Response(null, { status: 101, webSocket: pair[0] });
+}
 
 export class Room extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
@@ -50,8 +63,17 @@ export class Room extends DurableObject<Env> {
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
     }
 
+    // Celular: precisa do token do QR code atual. Sala sem token gravado = TV com
+    // versão antiga do app (sem expiração): aceita para não quebrar quem não atualizou.
+    const token = url.searchParams.get('t') ?? '';
+    if (role === 'ctl') {
+      const current = await this.ctx.storage.get<string>('pairToken');
+      if (current && token !== current) return rejectExpired();
+    }
+
     this.ctx.acceptWebSocket(server, [role]);
     if (role === 'tv') server.serializeAttachment({ snap: null } satisfies TvAttachment);
+    else server.serializeAttachment({ token } satisfies CtlAttachment);
 
     const tv = role === 'ctl' ? this.liveTv() : undefined;
     this.send(server, {
@@ -81,6 +103,25 @@ export class Room extends DurableObject<Env> {
       const tv = this.liveTv();
       if (!tv) return this.send(ws, { type: 'error', code: 'tv_offline' });
       this.send(tv, { type: 'cmd', id: String(msg.id).slice(0, 64), cmd: msg.cmd });
+      return;
+    }
+
+    if (role === 'tv' && msg.type === 'pair') {
+      if (typeof msg.token !== 'string' || !PAIR_TOKEN_RE.test(msg.token)) return this.send(ws, { type: 'error', code: 'bad_message' });
+      const current = await this.ctx.storage.get<string>('pairToken');
+      if (msg.token === current) return;
+      await this.ctx.storage.put('pairToken', msg.token);
+      // QR novo: derruba quem entrou pelo QR anterior.
+      for (const c of this.ctx.getWebSockets('ctl')) {
+        if ((c.deserializeAttachment() as CtlAttachment | null)?.token === msg.token) continue;
+        this.send(c, { type: 'error', code: 'expired' });
+        try {
+          c.close(4001, 'expired');
+        } catch {
+          /* já fechado */
+        }
+      }
+      this.broadcastPresence();
       return;
     }
 

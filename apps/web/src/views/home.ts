@@ -1,31 +1,8 @@
-import { ROOM_RE } from '@jjt/core';
 import { h } from '../lib/dom';
 
 // Página inicial no padrão visual do gestao.angrafight.com.br (tela de login).
 
 export function mountHome(root: HTMLElement): () => void {
-  const input = h('input', {
-    id: 'codigo',
-    class: 'input code-input',
-    inputmode: 'text',
-    autocapitalize: 'characters',
-    autocomplete: 'off',
-    spellcheck: 'false',
-    maxlength: 6,
-    placeholder: 'EX.: H8YG64',
-  }) as HTMLInputElement;
-  const err = h('div', { class: 'err', role: 'alert' });
-  const go = (e: Event): void => {
-    e.preventDefault();
-    const code = input.value.trim().toUpperCase().replace(/O/g, '0').replace(/I/g, '1');
-    if (!ROOM_RE.test(code)) {
-      err.textContent = 'Código inválido: são as 6 letras e números que aparecem na TV.';
-      input.focus();
-      return;
-    }
-    location.hash = `#/c/${code}`;
-  };
-
   root.replaceChildren(
     h(
       'div',
@@ -50,12 +27,10 @@ export function mountHome(root: HTMLElement): () => void {
           { class: 'caixa' },
           h('span', { class: 'eyebrow' }, 'Controle pelo celular'),
           h('h2', {}, 'Parear'),
-          h('p', { class: 'sub' }, 'Leia o QR code da TV ou digite o código que aparece nela.'),
           h(
-            'form',
-            { onsubmit: go },
-            h('div', { class: 'campo' }, h('label', { for: 'codigo' }, 'Código da TV'), input, err),
-            h('button', { class: 'btn btn-primario', type: 'submit' }, 'Controlar timer'),
+            'p',
+            { class: 'sub' },
+            'Aponte a câmera do celular para o QR code que aparece na TV. Por segurança, ele muda a cada 24 horas.',
           ),
           h('div', { class: 'divisor' }, h('span', {}, 'ou use esta tela')),
           h(

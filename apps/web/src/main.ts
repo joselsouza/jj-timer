@@ -16,7 +16,7 @@ let cleanup: () => void = () => {};
 function route(): void {
   cleanup();
   const hash = location.hash.replace(/^#/, '') || (startsAsTv() ? '/tv' : '/');
-  const ctl = hash.match(/^\/c\/([A-Za-z0-9]{6})$/);
+  const ctl = hash.match(/^\/c\/([A-Za-z0-9]{6})(?:\/([a-z0-9]+))?$/);
   document.body.className = '';
 
   if (hash === '/tv' || hash === '/solo') {
@@ -24,7 +24,7 @@ function route(): void {
     cleanup = mountPlayer(root, hash === '/tv' ? 'tv' : 'solo');
   } else if (ctl && ROOM_RE.test(ctl[1].toUpperCase())) {
     document.body.className = 'is-controller';
-    cleanup = mountController(root, ctl[1].toUpperCase());
+    cleanup = mountController(root, ctl[1].toUpperCase(), ctl[2] ?? '');
   } else if (hash === '/app') {
     cleanup = mountAppInstall(root);
   } else {

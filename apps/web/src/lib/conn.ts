@@ -13,14 +13,17 @@ export interface Conn {
 export function connect(
   code: string,
   role: Role,
-  opts: { key?: string; onMessage: (m: ServerMsg) => void; onStatus: (s: ConnStatus) => void },
+  opts: { key?: string; token?: string; onMessage: (m: ServerMsg) => void; onStatus: (s: ConnStatus) => void },
 ): Conn {
   let ws: WebSocket | null = null;
   let delay = 1000;
   let stopped = false;
   let retry: number | undefined;
 
-  const url = `${relayUrl()}/ws/${code}?role=${role}${opts.key ? `&key=${encodeURIComponent(opts.key)}` : ''}`;
+  const url =
+    `${relayUrl()}/ws/${code}?role=${role}` +
+    (opts.key ? `&key=${encodeURIComponent(opts.key)}` : '') +
+    (opts.token ? `&t=${encodeURIComponent(opts.token)}` : '');
 
   const open = (): void => {
     if (stopped) return;

@@ -20,7 +20,7 @@ import { icon, type IconName } from '../lib/icons';
 import { controllerLink, linkIsLocalOnly } from '../lib/env';
 import { actionFor, registerTvKeys, type Action } from '../lib/keys';
 import { fullscreenSupported, installWakeLock, toggleFullscreen } from '../lib/screen';
-import { loadRoom, loadSaved, saveSaved } from '../lib/storage';
+import { loadPair, loadRoom, loadSaved, newPair, saveSaved } from '../lib/storage';
 import { settingsPanel } from './settings';
 
 // A tela grande. É a DONA do relógio: aplica comandos (teclado, controle remoto,
@@ -56,10 +56,17 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
     'OK / Espaço: iniciar ou pausar   setas laterais: fases   setas cima/baixo: presets   segurar OK: reiniciar',
   );
 
-  // Pareamento (só no modo TV)
+  // Pareamento (só no modo TV): só pelo QR code, que muda a cada 24 h.
   const room = loadRoom();
-  const link = controllerLink(room.code);
+  let pair = loadPair();
   const dot = h('span', { class: 'dot' });
+  const drawQr = (): void => {
+    const qr = qrcode(0, 'M');
+    qr.addData(controllerLink(room.code, pair.token));
+    qr.make();
+    const svg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    screen.querySelectorAll('.qr').forEach((el) => (el.innerHTML = svg));
+  };
   const pairing =
     mode === 'tv'
       ? h(
@@ -70,7 +77,7 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
             'div',
             { class: 'pair-text' },
             h('span', { class: 'eyebrow pair-title' }, 'Controle pelo celular'),
-            h('div', { class: 'pair-code' }, room.code),
+            h('div', { class: 'pair-hint' }, 'Aponte a câmera do celular. O QR code muda a cada 24 horas.'),
             h('div', { class: 'pair-status' }, dot, h('span', { class: 'pair-status-text' }, 'conectando…')),
             linkIsLocalOnly()
               ? h('div', { class: 'pair-warn' }, 'Abra esta página pelo IP da rede (não "localhost") para o celular conseguir acessar.')
@@ -78,13 +85,8 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
           ),
         )
       : null;
-  if (pairing) {
-    const qr = qrcode(0, 'M');
-    qr.addData(link);
-    qr.make();
-    pairing.querySelector('.qr')!.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-  }
-  const miniCode = mode === 'tv' ? h('div', { class: 'mini-code' }, dot.cloneNode(), ` ${room.code}`) : null;
+  // Durante o treino o cartão some: fica um QR pequeno no canto para quem chegar depois.
+  const miniQr = mode === 'tv' ? h('div', { class: 'mini-qr' }, h('div', { class: 'qr' }), h('div', { class: 'mini-qr-status' }, dot.cloneNode())) : null;
 
   // Barra de controles para mouse/toque (aparece ao mexer o mouse ou tocar)
   const panel = settingsPanel({
@@ -115,7 +117,7 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
     logo,
     h('div', { class: 'stage' }, label, clock, sub, paused),
     pairing,
-    miniCode,
+    miniQr,
     hint,
     audioHint,
     toast,
@@ -123,6 +125,7 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
     drawer,
   );
   root.replaceChildren(screen);
+  if (mode === 'tv') drawQr();
 
   // ---------- Lógica ----------
   const persist = (): void => saveSaved({ config: state.config, presetId: state.presetId, presets: state.presets });
@@ -238,9 +241,21 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
     screen.querySelectorAll('.dot').forEach((d) => (d.className = `dot ${s}`));
     const t = screen.querySelector('.pair-status-text');
     if (t) setText(t, txt);
-    if (s === 'open') broadcast();
+    if (s === 'open') {
+      conn?.send({ type: 'pair', token: pair.token, exp: pair.exp });
+      broadcast();
+    }
+  };
+  // QR vencido: gera outro, e o relay desconecta os celulares do QR anterior.
+  // Não troca no meio de um treino (rodando ou pausado) para não derrubar o professor.
+  const rotatePair = (): void => {
+    if (Date.now() < pair.exp || state.status === 'running' || state.status === 'paused') return;
+    pair = newPair();
+    drawQr();
+    conn?.send({ type: 'pair', token: pair.token, exp: pair.exp });
   };
   let heartbeat: number | undefined;
+  let pairCheck: number | undefined;
   if (mode === 'tv') {
     conn = connect(room.code, 'tv', {
       key: room.key,
@@ -257,6 +272,7 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
       },
     });
     heartbeat = window.setInterval(broadcast, 1000);
+    pairCheck = window.setInterval(rotatePair, 30000);
   }
 
   // ---------- Entrada: teclado / controle remoto ----------
@@ -341,6 +357,7 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
   return () => {
     clearInterval(loop);
     clearInterval(heartbeat);
+    clearInterval(pairCheck);
     conn?.close();
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);

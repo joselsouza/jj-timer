@@ -17,12 +17,12 @@ export function publicUrl(): string {
   return location.origin + location.pathname;
 }
 
-export function controllerLink(code: string): string {
-  return `${publicUrl()}#/c/${code}`;
+export function controllerLink(code: string, token: string): string {
+  return `${publicUrl()}#/c/${code}/${token}`;
 }
 
 /** No app Android (Capacitor) a tela inicial é sempre a TV. */
 export const startsAsTv = isNativeShell;
 
 /** QR com "localhost" não funciona no celular: avisamos na tela. */
-export const linkIsLocalOnly = (): boolean => /\/\/(localhost|127\.0\.0\.1)[:/]/.test(controllerLink('X'));
+export const linkIsLocalOnly = (): boolean => /\/\/(localhost|127\.0\.0\.1)[:/]/.test(controllerLink('X', 'x'));

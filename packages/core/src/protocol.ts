@@ -30,15 +30,29 @@ export interface PresenceMsg {
   controllers: number;
 }
 
+/**
+ * TV → relay: token do QR code atual. O link do QR é /#/c/CODIGO/TOKEN e o relay
+ * só aceita celulares com o token vigente; quando a TV troca o token (a cada 24 h),
+ * os celulares com o token antigo são desconectados com o erro 'expired'.
+ */
+export interface PairMsg {
+  type: 'pair';
+  token: string;
+  exp: number; // ms epoch: quando a TV vai gerar um QR novo
+}
+
 export interface ErrorMsg {
   type: 'error';
-  code: 'tv_offline' | 'bad_message' | 'forbidden';
+  code: 'tv_offline' | 'bad_message' | 'forbidden' | 'expired';
 }
 
 export type Role = 'tv' | 'ctl';
-export type ClientMsg = CmdMsg | StateMsg;
+export type ClientMsg = CmdMsg | StateMsg | PairMsg;
 export type ServerMsg = HelloMsg | PresenceMsg | StateMsg | CmdMsg | ErrorMsg;
 
 export const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const ROOM_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
 export const MAX_MSG_BYTES = 4096;
+export const PAIR_TOKEN_RE = /^[a-z0-9]{16,64}$/;
+/** Validade do QR code: depois disso a TV gera outro e os celulares precisam ler de novo. */
+export const PAIR_TTL_MS = 24 * 60 * 60 * 1000;

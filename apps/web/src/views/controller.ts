@@ -10,7 +10,7 @@ import { settingsPanel } from './settings';
 
 const LABEL: Record<string, string> = { idle: 'Pronto', prep: 'Preparação', round: 'Round', rest: 'Descanso', done: 'Fim' };
 
-export function mountController(root: HTMLElement, code: string): () => void {
+export function mountController(root: HTMLElement, code: string, token: string): () => void {
   let snap: Snapshot | null = null;
   let receivedAt = 0;
   let tvOnline = false;
@@ -100,8 +100,31 @@ export function mountController(root: HTMLElement, code: string): () => void {
     panel.sync(snap.config, snap.presetId, snap.presets ?? PRESET_MAP);
   };
 
+  // QR vencido (a TV gera outro a cada 24 h) ou link antigo: para de reconectar e pede o QR novo.
+  let expired = false;
+  const showExpired = (): void => {
+    expired = true;
+    clearInterval(loop);
+    conn.close();
+    navigator.vibrate?.(200);
+    screen.classList.remove('disabled');
+    screen.replaceChildren(
+      screen.firstChild!, // topbar
+      h('div', { class: 'ctl-titulo' }, h('span', { class: 'eyebrow' }, 'Controle'), h('h1', {}, 'QR code expirado')),
+      h(
+        'section',
+        { class: 'ctl-expirado' },
+        h('p', {}, 'O QR code da TV muda a cada 24 horas. Leia o QR code que está na TV agora com a câmera do celular para voltar a controlar o timer.'),
+      ),
+    );
+    setText(status, 'Desconectado');
+    status.className = 'ctl-status closed';
+  };
+
   const conn = connect(code, 'ctl', {
+    token,
     onStatus: (s) => {
+      if (expired) return;
       connStatus = s;
       if (s !== 'open') tvOnline = false;
       render();
@@ -119,6 +142,8 @@ export function mountController(root: HTMLElement, code: string): () => void {
         // WebSocket entrega em ordem e só a TV publica estado: o último é sempre o válido.
         snap = m.snap;
         receivedAt = Date.now();
+      } else if (m.type === 'error' && m.code === 'expired') {
+        return showExpired();
       } else if (m.type === 'error' && m.code === 'tv_offline') {
         tvOnline = false;
       }

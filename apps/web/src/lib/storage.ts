@@ -1,7 +1,8 @@
-import { DEFAULT_PRESET, ROOM_ALPHABET, sanitizeConfig, sanitizePresets, type Config } from '@jjt/core';
+import { DEFAULT_PRESET, PAIR_TOKEN_RE, PAIR_TTL_MS, ROOM_ALPHABET, sanitizeConfig, sanitizePresets, type Config } from '@jjt/core';
 
 const K_CONFIG = 'jjt:config';
 const K_ROOM = 'jjt:room';
+const K_PAIR = 'jjt:pair';
 
 function read<T>(k: string): T | null {
   try {
@@ -65,6 +66,24 @@ export function loadRoom(): RoomId {
 export function newRoom(): RoomId {
   localStorage.removeItem(K_ROOM);
   return loadRoom();
+}
+
+export interface Pair {
+  token: string;
+  exp: number;
+}
+
+/** Token do QR code da TV: vale 24 h (PAIR_TTL_MS). Vencido ou ausente, gera outro. */
+export function loadPair(): Pair {
+  const p = read<Pair>(K_PAIR);
+  if (p && PAIR_TOKEN_RE.test(p.token) && p.exp > Date.now()) return p;
+  return newPair();
+}
+
+export function newPair(): Pair {
+  const fresh = { token: random(20, 'abcdefghijklmnopqrstuvwxyz0123456789'), exp: Date.now() + PAIR_TTL_MS };
+  write(K_PAIR, fresh);
+  return fresh;
 }
 
 export const uid = (): string => random(12, 'abcdefghijklmnopqrstuvwxyz0123456789');
