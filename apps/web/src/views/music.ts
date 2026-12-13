@@ -37,23 +37,15 @@ export function musicPanel(): MusicPanel | null {
   };
 
   // ---------- desconectado ----------
-  // iPhone: login pelo app Spotify instalado, com o navegador como alternativa.
-  // Android: só o navegador (o Spotify não devolve o login do app para sites).
-  const ios = sp.isIOS();
-  const login = (viaApp: boolean): void => {
-    sp.startLogin(viaApp).catch((e: Error) => say(e.message, true));
-    if (viaApp) window.setTimeout(() => {
-      if (document.visibilityState === 'visible') say('Se o app do Spotify não abriu, toque em "Entrar pelo navegador".');
-    }, 2500);
-  };
-  const loginBtn = h('button', { class: 'btn btn-primario', type: 'button', onclick: () => login(ios) }, ios ? 'Conectar pelo app do Spotify' : 'Conectar Spotify');
-  const webLoginBtn = ios ? h('button', { class: 'musica-link musica-alt', type: 'button', onclick: () => login(false) }, 'Entrar pelo navegador') : null;
+  const loginBtn = h('button', { class: 'btn btn-primario', type: 'button' }, 'Conectar Spotify');
+  loginBtn.addEventListener('click', () => {
+    sp.startLogin().catch((e: Error) => say(e.message, true));
+  });
   const loggedOut = h(
     'div',
     { class: 'musica-off' },
     h('p', { class: 'musica-ajuda' }, 'Controle a música do Spotify da TV (ou de uma caixa de som com Spotify) por aqui. Precisa de conta Premium.'),
     loginBtn,
-    webLoginBtn,
   );
 
   // ---------- conectado ----------
