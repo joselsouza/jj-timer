@@ -1439,3 +1439,7 @@ body.is-player .drawer.open {
   width: 100%;
   margin-top: 8px;
 }
+.musica-alt {
+  display: block;
+  margin: 10px auto 0;
+}

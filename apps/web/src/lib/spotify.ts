@@ -65,8 +65,18 @@ async function challengeOf(verifier: string): Promise<string> {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** Abre o login do Spotify. Ao voltar, finishLogin() devolve o usuário para `location.hash`. */
-export async function startLogin(): Promise<void> {
+/** iPhone/iPad (inclui iPad com "site para computador", que se apresenta como Mac). */
+export const isIOS = (): boolean =>
+  /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+/**
+ * Abre o login do Spotify. Ao voltar, finishLogin() devolve o usuário para `location.hash`.
+ * `viaApp` (só iPhone): pede a autorização ao app Spotify instalado pelo esquema
+ * spotify-action://, o mesmo que o SDK oficial de iOS usa; o app devolve para o
+ * Redirect URI (este site) com ?code=…. No Android isso não existe para sites: o
+ * app só devolve o resultado para outro app nativo.
+ */
+export async function startLogin(viaApp = false): Promise<void> {
   if (!window.crypto?.subtle) throw new SpotifyError(0, 'Este navegador precisa de HTTPS para entrar no Spotify.');
   const pending: Pending = { verifier: randomString(64), state: randomString(16), hash: location.hash };
   writeJson(K_PENDING, pending);
@@ -79,7 +89,7 @@ export async function startLogin(): Promise<void> {
     code_challenge_method: 'S256',
     code_challenge: await challengeOf(pending.verifier),
   });
-  location.assign(`https://accounts.spotify.com/authorize?${q}`);
+  location.assign(`${viaApp ? 'spotify-action://' : 'https://accounts.spotify.com/'}authorize?${q}`);
 }
 
 /** Voltando do Spotify com ?code=…&state=… (ou ?error=…). */
