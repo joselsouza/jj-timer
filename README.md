@@ -33,21 +33,6 @@ o timer continua rodando e obedecendo ao controle remoto.
 | `apps/relay` | Cloudflare Worker + Durable Object com WebSocket hibernável. |
 | `android/` | App Android TV / Google TV / Fire TV (Capacitor) com o build web embutido. |
 
-## Música pelo Spotify (experimental)
-
-O controle do celular ganha a seção **Música · Spotify (teste)**: login no Spotify pelo celular,
-tocar/pausar/pular, volume, escolher onde tocar (app Spotify da TV, caixa de som etc.), playlists e
-**abaixar a música na preparação e no descanso**. O token fica só no celular; relay e TV não mudam.
-
-Configuração (uma vez):
-1. Em https://developer.spotify.com/dashboard crie um app (Web API) com **Redirect URI**
-   `https://timer.angrafight.com.br/` (para dev no computador: `http://127.0.0.1:5173/`).
-2. Em **User Management** do app, cadastre as contas que vão usar (máx. 5; precisam ser Premium).
-3. Coloque o Client ID em `VITE_SPOTIFY_CLIENT_ID` no `apps/web/.env.production` e rode `npm run deploy:web`.
-
-Sem Client ID a seção não aparece. Para remover: `apps/web/src/lib/spotify.ts`, `apps/web/src/views/music.ts`,
-o bloco `MÚSICA` do `styles.css` e as linhas marcadas "Spotify" em `main.ts` e `controller.ts`.
-
 ## Desenvolvimento
 
 ```bash
