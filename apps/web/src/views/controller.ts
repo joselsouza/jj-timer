@@ -3,6 +3,7 @@ import { connect, type ConnStatus } from '../lib/conn';
 import { h, setText } from '../lib/dom';
 import { icon } from '../lib/icons';
 import { uid } from '../lib/storage';
+import { musicPanel } from './music'; // Spotify (experimental)
 import { settingsPanel } from './settings';
 
 // Controle no celular: espelho do relógio + botões grandes + presets/ajustes.
@@ -53,6 +54,8 @@ export function mountController(root: HTMLElement, code: string): () => void {
     onRestore: () => confirmRestart() && send({ t: 'restorePresets' }),
   });
 
+  const music = musicPanel(); // Spotify (experimental): null sem VITE_SPOTIFY_CLIENT_ID
+
   const screen = h(
     'main',
     { class: 'controller' },
@@ -65,6 +68,7 @@ export function mountController(root: HTMLElement, code: string): () => void {
     h('div', { class: 'ctl-titulo' }, h('span', { class: 'eyebrow' }, `Sala ${code}`), h('h1', {}, 'Controle')),
     mirror,
     controls,
+    music?.el, // Spotify (experimental)
     panel.el,
   );
   root.replaceChildren(screen);
@@ -81,7 +85,10 @@ export function mountController(root: HTMLElement, code: string): () => void {
     if (key !== lastPhaseKey) {
       mirror.className = `mirror phase-${key}`;
       setText(label, LABEL[key]);
-      if (lastPhaseKey) navigator.vibrate?.([120, 60, 120]);
+      if (lastPhaseKey) {
+        navigator.vibrate?.([120, 60, 120]);
+        music?.onPhase(key); // Spotify (experimental)
+      }
       lastPhaseKey = key;
     }
     const ms = snap.status === 'running' ? Math.max(0, snap.remainingMs - (Date.now() - receivedAt)) : snap.remainingMs;
@@ -130,6 +137,7 @@ export function mountController(root: HTMLElement, code: string): () => void {
   render();
   return () => {
     clearInterval(loop);
+    music?.destroy(); // Spotify (experimental)
     conn.close();
   };
 }

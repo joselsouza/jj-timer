@@ -1,5 +1,6 @@
 import { ROOM_RE } from '@jjt/core';
 import { startsAsTv } from './lib/env';
+import { finishLogin as finishSpotifyLogin, isCallback as isSpotifyCallback } from './lib/spotify'; // Spotify (experimental)
 import './main-fonts';
 import './styles.css';
 import { mountAppInstall } from './views/app-install';
@@ -33,4 +34,6 @@ function route(): void {
 }
 
 window.addEventListener('hashchange', route);
-route();
+// Spotify (experimental): voltando do login, troca o código pelo token antes de abrir a tela.
+if (isSpotifyCallback()) finishSpotifyLogin().then(route, route);
+else route();
