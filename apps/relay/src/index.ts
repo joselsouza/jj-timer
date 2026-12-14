@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { MAX_MSG_BYTES, PAIR_TOKEN_RE, ROOM_RE, type ClientMsg, type Role, type ServerMsg, type Snapshot } from '@jjt/core';
+import { MAX_MSG_BYTES, MAX_NAME_LEN, PAIR_TOKEN_RE, ROOM_RE, type ClientMsg, type Role, type ServerMsg, type Snapshot } from '@jjt/core';
 
 // Relay "burro": uma sala (Durable Object) por TV. Não conta tempo, só repassa
 // comandos do celular para a TV e o estado da TV para os celulares.
@@ -30,6 +30,7 @@ interface TvAttachment {
 }
 interface CtlAttachment {
   token: string;
+  name?: string;
 }
 
 /** Celular com QR vencido: abre e fecha na hora com o motivo (o navegador não lê o status HTTP). */
@@ -106,6 +107,14 @@ export class Room extends DurableObject<Env> {
       return;
     }
 
+    if (role === 'ctl' && msg.type === 'name') {
+      const name = String(msg.name ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, MAX_NAME_LEN);
+      const att = (ws.deserializeAttachment() as CtlAttachment | null) ?? { token: '' };
+      ws.serializeAttachment({ ...att, name } satisfies CtlAttachment);
+      this.broadcastPresence();
+      return;
+    }
+
     if (role === 'tv' && msg.type === 'pair') {
       if (typeof msg.token !== 'string' || !PAIR_TOKEN_RE.test(msg.token)) return this.send(ws, { type: 'error', code: 'bad_message' });
       const current = await this.ctx.storage.get<string>('pairToken');
@@ -165,10 +174,12 @@ export class Room extends DurableObject<Env> {
   }
 
   private broadcastPresence(exclude?: WebSocket): void {
+    const ctls = this.ctx.getWebSockets('ctl').filter((w) => this.open(w, exclude));
     const msg = JSON.stringify({
       type: 'presence',
       tvOnline: !!this.liveTv(exclude),
-      controllers: this.ctx.getWebSockets('ctl').filter((w) => this.open(w, exclude)).length,
+      controllers: ctls.length,
+      names: ctls.map((w) => (w.deserializeAttachment() as CtlAttachment | null)?.name || 'Celular'),
     } satisfies ServerMsg);
     for (const w of this.ctx.getWebSockets()) if (this.open(w, exclude)) this.trySend(w, msg);
   }

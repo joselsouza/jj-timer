@@ -60,6 +60,14 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
   const room = loadRoom();
   let pair = loadPair();
   const dot = h('span', { class: 'dot' });
+  const connectedName = h('strong', { class: 'pair-connected-name' });
+  let showQr = false;
+  let lastNames = 0; // celulares conectados
+  const setShowQr = (on: boolean): void => {
+    showQr = on;
+    screen.classList.toggle('show-qr', on);
+  };
+  const miniName = h('span', { class: 'mini-connected-name' });
   const drawQr = (): void => {
     const qr = qrcode(0, 'M');
     qr.addData(controllerLink(room.code, pair.token));
@@ -77,9 +85,16 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
             'div',
             { class: 'pair-text' },
             h('span', { class: 'eyebrow pair-title' }, 'Controle pelo celular'),
+            // Com celular conectado o QR some e fica "Conectado a <aparelho>".
+            h('div', { class: 'pair-connected' }, h('span', { class: 'pair-connected-label' }, 'Conectado a'), connectedName),
             h('div', { class: 'pair-hint' }, 'Aponte a câmera do celular. O QR code muda a cada 24 horas.'),
             h('div', { class: 'pair-status' }, dot, h('span', { class: 'pair-status-text' }, 'conectando…')),
             h('a', { class: 'btn btn-secundario pair-solo', href: '#/solo' }, 'Modo solo (sem celular)'),
+            h(
+              'button',
+              { class: 'btn btn-secundario pair-another', type: 'button', onclick: () => setShowQr(true) },
+              'Conectar outro celular',
+            ),
             linkIsLocalOnly()
               ? h('div', { class: 'pair-warn' }, 'Abra esta página pelo IP da rede (não "localhost") para o celular conseguir acessar.')
               : null,
@@ -87,7 +102,17 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
         )
       : null;
   // Durante o treino o cartão some: fica um QR pequeno no canto para quem chegar depois.
-  const miniQr = mode === 'tv' ? h('div', { class: 'mini-qr' }, h('div', { class: 'qr' }), h('div', { class: 'mini-qr-status' }, dot.cloneNode())) : null;
+  // Com celular conectado, no lugar do QR pequeno fica o nome do aparelho.
+  const miniQr =
+    mode === 'tv'
+      ? h(
+          'div',
+          { class: 'mini-qr' },
+          h('div', { class: 'qr' }),
+          h('div', { class: 'mini-qr-status' }, dot.cloneNode()),
+          h('div', { class: 'mini-connected' }, dot.cloneNode(), miniName),
+        )
+      : null;
 
   // Barra de controles para mouse/toque (aparece ao mexer o mouse ou tocar)
   const panel = settingsPanel({
@@ -184,6 +209,9 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
 
     if (phaseKey !== lastPhaseKey) {
       screen.className = `player mode-${mode} phase-${phaseKey}`;
+      // className zera tudo: recoloca o estado do pareamento.
+      screen.classList.toggle('has-controller', lastNames > 0);
+      screen.classList.toggle('show-qr', showQr);
       setText(label, LABEL[phaseKey]);
       lastPhaseKey = phaseKey;
     }
@@ -269,7 +297,13 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
           if (seenCmd.length > 50) seenCmd.shift();
           dispatch(m.cmd);
         } else if (m.type === 'presence') {
-          screen.classList.toggle('has-controller', m.controllers > 0);
+          const names = m.names ?? Array.from({ length: m.controllers }, () => 'Celular');
+          screen.classList.toggle('has-controller', names.length > 0);
+          // Celular novo entrou ou saiu: esconde de novo o QR aberto por "Conectar outro celular".
+          if (names.length !== lastNames) setShowQr(false);
+          lastNames = names.length;
+          setText(connectedName, joinNames(names));
+          setText(miniName, joinNames(names));
         }
       },
     });
@@ -364,6 +398,12 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
   };
+}
+
+/** "iPhone", "iPhone e Pixel 7", "iPhone, Pixel 7 e mais 2". */
+function joinNames(names: string[]): string {
+  if (names.length <= 2) return names.join(' e ');
+  return `${names[0]}, ${names[1]} e mais ${names.length - 2}`;
 }
 
 function exitApp(): void {

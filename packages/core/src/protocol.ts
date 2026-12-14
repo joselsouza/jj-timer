@@ -28,7 +28,16 @@ export interface PresenceMsg {
   type: 'presence';
   tvOnline: boolean;
   controllers: number;
+  /** Nome de cada celular conectado (ex.: "iPhone", "Pixel 7"), para a TV mostrar. */
+  names?: string[];
 }
+
+/** Celular → relay: nome do aparelho, mandado logo depois de conectar. */
+export interface NameMsg {
+  type: 'name';
+  name: string;
+}
+export const MAX_NAME_LEN = 40;
 
 /**
  * TV → relay: token do QR code atual. O link do QR é /#/c/CODIGO/TOKEN e o relay
@@ -47,7 +56,7 @@ export interface ErrorMsg {
 }
 
 export type Role = 'tv' | 'ctl';
-export type ClientMsg = CmdMsg | StateMsg | PairMsg;
+export type ClientMsg = CmdMsg | StateMsg | PairMsg | NameMsg;
 export type ServerMsg = HelloMsg | PresenceMsg | StateMsg | CmdMsg | ErrorMsg;
 
 export const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

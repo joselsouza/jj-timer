@@ -1,5 +1,6 @@
 import { formatClock, PRESET_MAP, PRESETS, type Command, type ServerMsg, type Snapshot } from '@jjt/core';
 import { connect, type ConnStatus } from '../lib/conn';
+import { deviceName } from '../lib/device';
 import { h, setText } from '../lib/dom';
 import { icon } from '../lib/icons';
 import { uid } from '../lib/storage';
@@ -126,6 +127,8 @@ export function mountController(root: HTMLElement, code: string, token: string):
     onStatus: (s) => {
       if (expired) return;
       connStatus = s;
+      // A TV mostra "Conectado a <aparelho>".
+      if (s === 'open') void deviceName().then((name) => conn.send({ type: 'name', name }));
       if (s !== 'open') tvOnline = false;
       render();
     },
