@@ -79,6 +79,7 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
             h('span', { class: 'eyebrow pair-title' }, 'Controle pelo celular'),
             h('div', { class: 'pair-hint' }, 'Aponte a câmera do celular. O QR code muda a cada 24 horas.'),
             h('div', { class: 'pair-status' }, dot, h('span', { class: 'pair-status-text' }, 'conectando…')),
+            h('a', { class: 'btn btn-secundario pair-solo', href: '#/solo' }, 'Modo solo (sem celular)'),
             linkIsLocalOnly()
               ? h('div', { class: 'pair-warn' }, 'Abra esta página pelo IP da rede (não "localhost") para o celular conseguir acessar.')
               : null,
@@ -107,6 +108,7 @@ export function mountPlayer(root: HTMLElement, mode: 'tv' | 'solo'): () => void 
     btn('reset', 'Reiniciar (R)', () => dispatch({ t: 'reset' })),
     btn('settings', 'Ajustes', () => showDrawer(true)),
     fullscreenSupported() ? btn('fullscreen', 'Tela cheia (F)', toggleFullscreen) : null,
+    mode === 'solo' ? btn('phone', 'Controlar pelo celular (mostra o QR code)', () => (location.hash = '#/tv')) : null,
   );
 
   const logo = h('img', { class: 'brand-logo', src: './logo-512.png', alt: 'AngraFight' });

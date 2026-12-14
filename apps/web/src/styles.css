@@ -1214,3 +1214,11 @@ body.is-player .drawer.open {
   line-height: 1.5;
   color: var(--texto-2);
 }
+
+/* TV: atalho para o modo solo no cartão do QR code */
+.pair-solo {
+  margin-top: 2.2vh;
+  height: auto;
+  padding: 1.1vh 2.2vh;
+  font-size: 1.9vh;
+}
