@@ -107,7 +107,7 @@ export function mountAppInstall(root: HTMLElement): () => void {
           { class: 'caixa app-alternativa' },
           h('span', { class: 'eyebrow' }, 'Sem instalar nada'),
           p('Em qualquer TV com navegador (Samsung, LG, etc.), abra:'),
-          h('a', { class: 'app-url pequeno', href: '#/tv' }, `${host()}/#/tv`),
+          h('a', { class: 'app-url pequeno', href: '#/tv' }, host()),
           h('p', { class: 'nota' }, 'No navegador, aperte OK uma vez para liberar o som.'),
         ),
       ),

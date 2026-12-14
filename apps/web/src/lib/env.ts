@@ -21,6 +21,10 @@ export function controllerLink(code: string, token: string): string {
   return `${publicUrl()}#/c/${code}/${token}`;
 }
 
+/** Celular: tela de toque pequena. TVs, computadores e tablets abrem direto a tela da TV. */
+export const isPhone = (): boolean =>
+  !!window.matchMedia?.('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+
 /** No app Android (Capacitor) a tela inicial é sempre a TV. */
 export const startsAsTv = isNativeShell;
 

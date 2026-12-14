@@ -3,7 +3,7 @@
 Timer de rounds para academia de jiu-jitsu. A **TV mostra** e o **celular controla**.
 
 **No ar:**
-- Site: **https://timer.angrafight.com.br** (TV: `/#/tv` · controle: `/#/c/CODIGO` · solo: `/#/solo`)
+- Site: **https://timer.angrafight.com.br** (o endereço principal já abre a TV com o QR code; no celular abre a página inicial, também em `/#/inicio` · controle: `/#/c/CODIGO/TOKEN` · solo: `/#/solo`)
   — também em https://tatame-timer.joselsouza2.workers.dev
 - Relay: `wss://jj-timer-relay.joselsouza2.workers.dev` (saúde: `/health`)
 
